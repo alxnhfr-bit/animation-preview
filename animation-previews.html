@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light only">
+<title>Animation Previews</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: #000; color: #fff;
+    font-family: 'Inter Tight', -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .section {
+    padding: 80px 24px;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+    text-align: center;
+  }
+
+  .section h2 {
+    font-size: 1.6rem; font-weight: 700; letter-spacing: -0.03em; margin-bottom: 8px;
+  }
+  .section p {
+    font-size: 0.9rem; color: #a1a1a6; margin-bottom: 48px;
+  }
+
+  .replay-btn {
+    display: inline-block; margin-bottom: 40px; padding: 8px 20px;
+    background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.15);
+    color: #fff; border-radius: 100px; font-size: 0.78rem; font-weight: 600;
+    cursor: pointer; transition: background 0.3s;
+    font-family: inherit; letter-spacing: 0.02em;
+  }
+  .replay-btn:hover { background: rgba(255,255,255,0.18); }
+
+  .gallery {
+    display: flex; gap: 28px; justify-content: center; align-items: center;
+    width: fit-content; margin: 0 auto; perspective: 1200px;
+  }
+
+  .phone-wrap { flex: 0 0 auto; }
+
+  .phone {
+    width: 140px; position: relative;
+    background: linear-gradient(145deg, #2a2a2e 0%, #1a1a1d 50%, #222225 100%);
+    border-radius: 28px; padding: 4px;
+    box-shadow:
+      0 0 0 1px #3a3a3d, 0 0 0 2px #1a1a1c,
+      inset 0 0 0 0.5px rgba(255,255,255,0.06),
+      0 20px 50px rgba(0,0,0,0.6), 0 6px 18px rgba(0,0,0,0.4);
+  }
+  .phone-screen {
+    width: 100%; border-radius: 25px; overflow: hidden; background: #111;
+    aspect-ratio: 9/19.5; position: relative;
+  }
+  .phone-screen::before {
+    content: ''; position: absolute; top: 6px; left: 50%; transform: translateX(-50%);
+    width: 42px; height: 14px; background: #000; border-radius: 20px; z-index: 10;
+  }
+  .screen-content {
+    width: 100%; height: 100%;
+    background: linear-gradient(160deg, #1a3a2a, #0a1a15, #1a2a3a);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .screen-content span {
+    font-size: 0.65rem; color: rgba(255,255,255,0.3); font-weight: 500;
+  }
+  .phone-label {
+    text-align: center; margin-top: 12px; font-size: 0.6rem;
+    color: #a1a1a6; font-weight: 500;
+  }
+
+  /* ═══════════════════════════════════ */
+  /* 1. SCALE REVEAL */
+  /* ═══════════════════════════════════ */
+  .scale .phone-wrap {
+    opacity: 0; transform: scale(0.6);
+    transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .scale .phone-wrap:nth-child(1) { transition-delay: 0s; }
+  .scale .phone-wrap:nth-child(2) { transition-delay: 0.1s; }
+  .scale .phone-wrap:nth-child(3) { transition-delay: 0.2s; }
+  .scale .phone-wrap:nth-child(4) { transition-delay: 0.3s; }
+  .scale .phone-wrap:nth-child(5) { transition-delay: 0.4s; }
+  .scale.animate .phone-wrap {
+    opacity: 1; transform: scale(1);
+  }
+
+  /* ═══════════════════════════════════ */
+  /* 2. RISE FROM DEPTH (3D) */
+  /* ═══════════════════════════════════ */
+  .depth .phone-wrap {
+    opacity: 0; transform: translateY(60px) rotateX(25deg) scale(0.9);
+    transition: opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1), transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+    transform-origin: center bottom;
+  }
+  .depth .phone-wrap:nth-child(1) { transition-delay: 0s; }
+  .depth .phone-wrap:nth-child(2) { transition-delay: 0.12s; }
+  .depth .phone-wrap:nth-child(3) { transition-delay: 0.24s; }
+  .depth .phone-wrap:nth-child(4) { transition-delay: 0.36s; }
+  .depth .phone-wrap:nth-child(5) { transition-delay: 0.48s; }
+  .depth.animate .phone-wrap {
+    opacity: 1; transform: translateY(0) rotateX(0deg) scale(1);
+  }
+
+  /* ═══════════════════════════════════ */
+  /* 3. CASCADE FROM SIDE */
+  /* ═══════════════════════════════════ */
+  .cascade .phone-wrap {
+    opacity: 0; transform: translateX(-80px);
+    transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1), transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .cascade .phone-wrap:nth-child(1) { transition-delay: 0s; }
+  .cascade .phone-wrap:nth-child(2) { transition-delay: 0.1s; }
+  .cascade .phone-wrap:nth-child(3) { transition-delay: 0.2s; }
+  .cascade .phone-wrap:nth-child(4) { transition-delay: 0.3s; }
+  .cascade .phone-wrap:nth-child(5) { transition-delay: 0.4s; }
+  .cascade.animate .phone-wrap {
+    opacity: 1; transform: translateX(0);
+  }
+
+  /* ═══════════════════════════════════ */
+  /* 4. SUBTLE FLOAT */
+  /* ═══════════════════════════════════ */
+  .float-anim .phone-wrap {
+    opacity: 0; transform: translateY(30px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+  .float-anim .phone-wrap:nth-child(1) { transition-delay: 0s; }
+  .float-anim .phone-wrap:nth-child(2) { transition-delay: 0.08s; }
+  .float-anim .phone-wrap:nth-child(3) { transition-delay: 0.16s; }
+  .float-anim .phone-wrap:nth-child(4) { transition-delay: 0.24s; }
+  .float-anim .phone-wrap:nth-child(5) { transition-delay: 0.32s; }
+  .float-anim.animate .phone-wrap {
+    opacity: 1; transform: translateY(0);
+    animation: gentleFloat 4s ease-in-out 1.2s infinite;
+  }
+  .float-anim.animate .phone-wrap:nth-child(2) { animation-delay: 1.4s; }
+  .float-anim.animate .phone-wrap:nth-child(3) { animation-delay: 1.6s; }
+  .float-anim.animate .phone-wrap:nth-child(4) { animation-delay: 1.8s; }
+  .float-anim.animate .phone-wrap:nth-child(5) { animation-delay: 2.0s; }
+
+  @keyframes gentleFloat {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+</style>
+</head>
+<body>
+
+<!-- 1. Scale Reveal -->
+<div class="section">
+  <h2>1. Scale Reveal</h2>
+  <p>Phones start small and scale up with stagger</p>
+  <button class="replay-btn" onclick="replay('scale')">Replay Animation</button>
+  <div class="gallery scale" id="scale">
+    <div class="phone-wrap"><div class="phone"><div class="phone-screen"><div class="screen-content"><span>Screen 1</span></div></div></div><p class="phone-label">Dashboard</p></div>
+    <div class="phone-wrap"><div class="phone"><div class="phone-screen"><div class="screen-content"><span>Screen 2</span></div></div></div><p class="phone-label">Training</p></div>
+    <div class="phone-wrap"><div class="phone"><div class="phone-screen"><div class="screen-content"><span>Screen 3</span></div></div></div><p class="phone-label">AI Coach</p></div>
+    <div class="phone-wrap"><div class="phone"><div class="phone-screen"><div class="screen-content"><span>Screen 4</span></div></div></div><p class="phone-label">Wellbeing</p></div>
+    <div class="phone-wrap"><div class="phone"><div class="phone-screen"><div class="screen-content"><span>Screen 5</span></div></div></div><p class="phone-label">Supplements</p></div>
+  </div>
+</div>
+
+<!-- 2. Rise from Depth -->
+<div class="section">
+  <h2>2. Rise from Depth</h2>
+  <p>Phones fade in from below with a 3D perspective tilt</p>
+  <button class="replay-btn" onclick="replay('depth')">Replay Animation</button>
+  <div class="gallery depth" id="depth">
+    <div class="phone-wrap"><div class="phone"><div class="phone-screen"><div class="screen-content"><span>Screen 1</span></div></div></div><p class="phone-label">Dashboard</p></div>
+    <div class="phone-wrap"><div class="phone"><div class="phone-screen"><div class="screen-content"><span>Screen 2</span></div></div></div><p class="phone-label">Training</p></div>
+    <div class="phone-wrap"><div class="phone"><div class="phone-screen"><div class="screen-content"><span>Screen 3</span></div></div></div><p class="phone-label">AI Coach</p></div>
+    <div class="phone-wrap"><div class="phone"><div class="phone-screen"><div class="screen-content"><span>Screen 4</span></div></div></div><p class="phone-label">Wellbeing</p></div>
+    <div class="phone-wrap"><div class="phone"><div class="phone-screen"><div class="screen-content"><span>Screen 5</span></div></div></div><p class="phone-label">Supplements</p></div>
+  </div>
+</div>
+
+<!-- 3. Cascade -->
+<div class="section">
+  <h2>3. Cascade</h2>
+  <p>Phones slide in one-by-one from the side</p>
+  <button class="replay-btn" onclick="replay('cascade')">Replay Animation</button>
+  <div class="gallery cascade" id="cascade">
+    <div class="phone-wrap"><div class="phone"><div class="phone-screen"><div class="screen-content"><span>Screen 1</span></div></div></div><p class="phone-label">Dashboard</p></div>
+    <div class="phone-wrap"><div class="phone"><div class="phone-screen"><div class="screen-content"><span>Screen 2</span></div></div></div><p class="phone-label">Training</p></div>
+    <div class="phone-wrap"><div class="phone"><div class="phone-screen"><div class="screen-content"><span>Screen 3</span></div></div></div><p class="phone-label">AI Coach</p></div>
+    <div class="phone-wrap"><div class="phone"><div class="phone-screen"><div class="screen-content"><span>Screen 4</span></div></div></div><p class="phone-label">Wellbeing</p></div>
+    <div class="phone-wrap"><div class="phone"><div class="phone-screen"><div class="screen-content"><span>Screen 5</span></div></div></div><p class="phone-label">Supplements</p></div>
+  </div>
+</div>
+
+<!-- 4. Subtle Float -->
+<div class="section">
+  <h2>4. Subtle Float</h2>
+  <p>Phones gently hover up and down after appearing</p>
+  <button class="replay-btn" onclick="replay('float-anim')">Replay Animation</button>
+  <div class="gallery float-anim" id="float-anim">
+    <div class="phone-wrap"><div class="phone"><div class="phone-screen"><div class="screen-content"><span>Screen 1</span></div></div></div><p class="phone-label">Dashboard</p></div>
+    <div class="phone-wrap"><div class="phone"><div class="phone-screen"><div class="screen-content"><span>Screen 2</span></div></div></div><p class="phone-label">Training</p></div>
+    <div class="phone-wrap"><div class="phone"><div class="phone-screen"><div class="screen-content"><span>Screen 3</span></div></div></div><p class="phone-label">AI Coach</p></div>
+    <div class="phone-wrap"><div class="phone"><div class="phone-screen"><div class="screen-content"><span>Screen 4</span></div></div></div><p class="phone-label">Wellbeing</p></div>
+    <div class="phone-wrap"><div class="phone"><div class="phone-screen"><div class="screen-content"><span>Screen 5</span></div></div></div><p class="phone-label">Supplements</p></div>
+  </div>
+</div>
+
+<script>
+  // Auto-trigger on scroll
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('animate');
+      }
+    });
+  }, { threshold: 0.3 });
+
+  document.querySelectorAll('.gallery').forEach(el => observer.observe(el));
+
+  // Replay button
+  function replay(id) {
+    const el = document.getElementById(id);
+    el.classList.remove('animate');
+    void el.offsetWidth; // force reflow
+    el.classList.add('animate');
+  }
+</script>
+
+</body>
+</html>
